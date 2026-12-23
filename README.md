@@ -2,7 +2,7 @@
 
 ![MQL5](https://img.shields.io/badge/MQL5-Indicator-blue?style=flat-square)
 ![MT5](https://img.shields.io/badge/Platform-MetaTrader%205-informational?style=flat-square)
-![Version](https://img.shields.io/badge/Version-1.30-orange?style=flat-square)
+![Version](https://img.shields.io/badge/Version-1.31-orange?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-green?style=flat-square)
 ![Free](https://img.shields.io/badge/Price-Free-brightgreen?style=flat-square)
 ![Stars](https://img.shields.io/github/stars/ForexTradingTools/fxtt-mt5-forex-scanner?style=flat-square)

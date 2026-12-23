@@ -1,6 +1,6 @@
 #property copyright "Copyright 2016, Carlos Oliveira"
 #property link      "https://www.forextradingtools.eu/products/indicators/forex-scanner-free-indicator/"
-#property version   "1.30"
+#property version   "1.31"
 #property indicator_chart_window
 #property indicator_plots 0
 
@@ -13,10 +13,15 @@ double g_buf[1];
 //--- Tracks last full scanner refresh time (used by OnTimer)
 datetime g_lastScanTime = 0;
 
-//--- Saved original chart appearance (restored on deinit)
-color    g_origBackground;
-color    g_origForeground;
-color    g_origGrid;
+//--- Chart colours that scanner-only mode overrides, saved and restored together
+const ENUM_CHART_PROPERTY_INTEGER g_chartColors[] =
+  {
+   CHART_COLOR_BACKGROUND, CHART_COLOR_FOREGROUND, CHART_COLOR_GRID, CHART_COLOR_VOLUME,
+   CHART_COLOR_CHART_UP, CHART_COLOR_CHART_DOWN, CHART_COLOR_CHART_LINE,
+   CHART_COLOR_CANDLE_BULL, CHART_COLOR_CANDLE_BEAR,
+   CHART_COLOR_BID, CHART_COLOR_ASK, CHART_COLOR_LAST, CHART_COLOR_STOP_LEVEL
+  };
+long     g_origColors[13];
 long     g_origChartMode;
 bool     g_chartModified = false;
 
@@ -249,28 +254,19 @@ int OnInit()
       return INIT_PARAMETERS_INCORRECT;
      }
 
-   // Save original chart appearance before any modification
-   g_origBackground = (color)ChartGetInteger(0, CHART_COLOR_BACKGROUND);
-   g_origForeground = (color)ChartGetInteger(0, CHART_COLOR_FOREGROUND);
-   g_origGrid       = (color)ChartGetInteger(0, CHART_COLOR_GRID);
-   g_origChartMode  = ChartGetInteger(0, CHART_MODE);
-
+   // Save the chart appearance before any modification. OnDeinit restores all of it,
+   // so a reinit after an input change saves the real colours, not hidden ones.
    if(HideChartElements)
      {
-      ChartSetInteger(0, CHART_COLOR_BACKGROUND,  clrBlack);
-      ChartSetInteger(0, CHART_COLOR_FOREGROUND,  clrWhite);
-      ChartSetInteger(0, CHART_COLOR_GRID,        clrNONE);
-      ChartSetInteger(0, CHART_COLOR_VOLUME,      clrNONE);
-      ChartSetInteger(0, CHART_COLOR_CHART_UP,    clrNONE);
-      ChartSetInteger(0, CHART_COLOR_CHART_DOWN,  clrNONE);
-      ChartSetInteger(0, CHART_COLOR_CHART_LINE,  clrNONE);
-      ChartSetInteger(0, CHART_COLOR_CANDLE_BULL, clrNONE);
-      ChartSetInteger(0, CHART_COLOR_CANDLE_BEAR, clrNONE);
-      ChartSetInteger(0, CHART_COLOR_BID,         clrNONE);
-      ChartSetInteger(0, CHART_COLOR_ASK,         clrNONE);
-      ChartSetInteger(0, CHART_COLOR_LAST,        clrNONE);
-      ChartSetInteger(0, CHART_COLOR_STOP_LEVEL,  clrNONE);
-      ChartSetInteger(0, CHART_MODE,              CHART_LINE);
+      for(int i = 0; i < ArraySize(g_chartColors); i++)
+         g_origColors[i] = ChartGetInteger(0, g_chartColors[i]);
+      g_origChartMode = ChartGetInteger(0, CHART_MODE);
+
+      for(int i = 0; i < ArraySize(g_chartColors); i++)
+         ChartSetInteger(0, g_chartColors[i], clrNONE);
+      ChartSetInteger(0, CHART_COLOR_BACKGROUND, clrBlack);
+      ChartSetInteger(0, CHART_COLOR_FOREGROUND, clrWhite);
+      ChartSetInteger(0, CHART_MODE,             CHART_LINE);
       g_chartModified = true;
      }
 
@@ -292,10 +288,10 @@ void OnDeinit(const int reason)
 
    if(g_chartModified)
      {
-      ChartSetInteger(0, CHART_COLOR_BACKGROUND, g_origBackground);
-      ChartSetInteger(0, CHART_COLOR_FOREGROUND, g_origForeground);
-      ChartSetInteger(0, CHART_COLOR_GRID,       g_origGrid);
-      ChartSetInteger(0, CHART_MODE,             g_origChartMode);
+      for(int i = 0; i < ArraySize(g_chartColors); i++)
+         ChartSetInteger(0, g_chartColors[i], g_origColors[i]);
+      ChartSetInteger(0, CHART_MODE, g_origChartMode);
+      g_chartModified = false;
       ChartRedraw();
      }
   }
@@ -1178,15 +1174,15 @@ string GetPeriodStr(const ENUM_TIMEFRAMES period)
 //+------------------------------------------------------------------+
 color GetRsiColor(const double value)
   {
-   if(value >= RsiUpperLevel) return clrLime;
-   if(value <= RsiLowerLevel) return clrOrange;
+   if(value >= RsiUpperLevel) return clrRed;
+   if(value <= RsiLowerLevel) return clrLime;
    return TextColor;
   }
 
 color GetStochColor(const double value)
   {
-   if(value >= StochUpperLevel) return clrLime;
-   if(value <= StochLowerLevel) return clrOrange;
+   if(value >= StochUpperLevel) return clrRed;
+   if(value <= StochLowerLevel) return clrLime;
    return TextColor;
   }
 
