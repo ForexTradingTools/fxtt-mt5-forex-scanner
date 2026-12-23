@@ -1,6 +1,7 @@
 #property copyright "Copyright 2016, Carlos Oliveira"
-#property link      "https://www.forextradingtools.eu/products/indicators/forex-scanner-free-indicator/"
+#property link      "https://www.mql5.com/en/users/cv4ever"
 #property version   "1.31"
+#property description "Multi-pair dashboard: RSI, Stochastic, ADX, ATR, volume, pivots and MA signals for every symbol on one chart, with alerts."
 #property indicator_chart_window
 #property indicator_plots 0
 
@@ -211,7 +212,6 @@ int GetOrCreateHandleIndex(const string symbol)
 double GetBufferValue(const int handle, const int bufferIdx, const int shift)
   {
    if(handle == INVALID_HANDLE) return EMPTY_VALUE;
-   ArraySetAsSeries(g_buf, true);
    if(CopyBuffer(handle, bufferIdx, shift, 1, g_buf) <= 0) return EMPTY_VALUE;
    return g_buf[0];
   }
